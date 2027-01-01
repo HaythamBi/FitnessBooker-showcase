@@ -1,0 +1,204 @@
+/**
+ * Custom Color Palette for Fitness Studio App
+ * Based on the user's preference for a simpler theme
+ */
+
+:root {
+  --color-white: #FFFFFF;
+  --color-light-pink: #F8BBD0; /* Light pink as main color */
+  --color-light-blue: #90CAF9; /* Light blue for action components */
+  --color-text: #333333; /* Standard dark text color */
+  --color-gray: #F5F5F5; /* Light gray for subtle backgrounds */
+}
+
+/* Base colors */
+.bg-white {
+  background-color: var(--color-white);
+}
+
+.text-white {
+  color: var(--color-white);
+}
+
+.border-white {
+  border-color: var(--color-white);
+}
+
+.bg-pink {
+  background-color: var(--color-light-pink);
+}
+
+.text-pink {
+  color: var(--color-light-pink);
+}
+
+.border-pink {
+  border-color: var(--color-light-pink);
+}
+
+.bg-blue {
+  background-color: var(--color-light-blue);
+}
+
+.text-blue {
+  color: var(--color-light-blue);
+}
+
+.border-blue {
+  border-color: var(--color-light-blue);
+}
+
+.bg-gray {
+  background-color: var(--color-gray);
+}
+
+/* Variations for opacity/transparency */
+.bg-pink\/90 {
+  background-color: rgba(248, 187, 208, 0.9);
+}
+
+.bg-pink\/80 {
+  background-color: rgba(248, 187, 208, 0.8);
+}
+
+.bg-pink\/50 {
+  background-color: rgba(248, 187, 208, 0.5);
+}
+
+.bg-pink\/30 {
+  background-color: rgba(248, 187, 208, 0.3);
+}
+
+.bg-pink\/20 {
+  background-color: rgba(248, 187, 208, 0.2);
+}
+
+.bg-pink\/10 {
+  background-color: rgba(248, 187, 208, 0.1);
+}
+
+.bg-pink\/5 {
+  background-color: rgba(248, 187, 208, 0.05);
+}
+
+.bg-blue\/90 {
+  background-color: rgba(144, 202, 249, 0.9);
+}
+
+.bg-blue\/80 {
+  background-color: rgba(144, 202, 249, 0.8);
+}
+
+.bg-blue\/50 {
+  background-color: rgba(144, 202, 249, 0.5);
+}
+
+.bg-blue\/30 {
+  background-color: rgba(144, 202, 249, 0.3);
+}
+
+.bg-blue\/20 {
+  background-color: rgba(144, 202, 249, 0.2);
+}
+
+.bg-blue\/10 {
+  background-color: rgba(144, 202, 249, 0.1);
+}
+
+.bg-blue\/5 {
+  background-color: rgba(144, 202, 249, 0.05);
+}
+
+/* Border variations */
+.border-pink\/90 {
+  border-color: rgba(248, 187, 208, 0.9);
+}
+
+.border-pink\/50 {
+  border-color: rgba(248, 187, 208, 0.5);
+}
+
+.border-pink\/30 {
+  border-color: rgba(248, 187, 208, 0.3);
+}
+
+.border-pink\/20 {
+  border-color: rgba(248, 187, 208, 0.2);
+}
+
+.border-pink\/10 {
+  border-color: rgba(248, 187, 208, 0.1);
+}
+
+.border-blue\/90 {
+  border-color: rgba(144, 202, 249, 0.9);
+}
+
+.border-blue\/50 {
+  border-color: rgba(144, 202, 249, 0.5);
+}
+
+.border-blue\/30 {
+  border-color: rgba(144, 202, 249, 0.3);
+}
+
+.border-blue\/20 {
+  border-color: rgba(144, 202, 249, 0.2);
+}
+
+.border-blue\/10 {
+  border-color: rgba(144, 202, 249, 0.1);
+}
+
+/* Hover states */
+.hover\:bg-pink:hover {
+  background-color: var(--color-light-pink);
+}
+
+.hover\:bg-pink\/80:hover {
+  background-color: rgba(248, 187, 208, 0.8);
+}
+
+.hover\:bg-pink\/50:hover {
+  background-color: rgba(248, 187, 208, 0.5);
+}
+
+.hover\:bg-pink\/30:hover {
+  background-color: rgba(248, 187, 208, 0.3);
+}
+
+.hover\:bg-pink\/20:hover {
+  background-color: rgba(248, 187, 208, 0.2);
+}
+
+.hover\:bg-pink\/10:hover {
+  background-color: rgba(248, 187, 208, 0.1);
+}
+
+.hover\:bg-pink\/5:hover {
+  background-color: rgba(248, 187, 208, 0.05);
+}
+
+.hover\:bg-blue:hover {
+  background-color: var(--color-light-blue);
+}
+
+.hover\:bg-blue\/80:hover {
+  background-color: rgba(144, 202, 249, 0.8);
+}
+
+.hover\:bg-blue\/50:hover {
+  background-color: rgba(144, 202, 249, 0.5);
+}
+
+.hover\:bg-blue\/30:hover {
+  background-color: rgba(144, 202, 249, 0.3);
+}
+
+.hover\:bg-blue\/10:hover {
+  background-color: rgba(144, 202, 249, 0.1);
+}
+
+.hover\:bg-blue\/5:hover {
+  background-color: rgba(144, 202, 249, 0.05);
+}
