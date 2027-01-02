@@ -1,0 +1,123 @@
+name: Isolated UI screenshots
+on:
+  push:
+    branches: [codex/capture-demo-screenshots]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: demo
+          POSTGRES_DB: fitnessbooker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U demo -d fitnessbooker"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://demo:demo@127.0.0.1:5432/fitnessbooker
+      NODE_ENV: development
+      ALLOW_INSECURE_DEV_OTP: "true"
+      SESSION_SECRET: disposable-local-demo-only-not-a-real-secret-12345
+      HOST: 127.0.0.1
+      PORT: "5000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock pg playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Use disposable PostgreSQL adapter and initialize schema
+        run: |
+          cat > db/index.ts <<'EOF'
+          import { drizzle } from "drizzle-orm/node-postgres";
+          import pg from "pg";
+          import * as schema from "@db/schema";
+          export const db = drizzle(new pg.Pool({ connectionString: process.env.DATABASE_URL }), { schema });
+          EOF
+          npm run db:push -- --force
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO studio_config (session_length_minutes,max_capacity_per_slot,booking_window_days) VALUES (30,2,7);
+          INSERT INTO studio_hours (day_of_week,open_time,close_time) SELECT d,'08:00','19:00' FROM generate_series(0,6) d;
+          INSERT INTO users (name,phone,gender,city,is_admin,sessions_remaining,session_count,is_verified,whatsapp_notifications,segment) VALUES
+            ('מנהלת הסטודיו','0000000001','female','עיר לדוגמה',true,0,0,true,false,'regular'),
+            ('נועה לוי','0000000002','female','עיר לדוגמה',false,8,12,true,false,'regular'),
+            ('דנה כהן','0000000003','female','עיר לדוגמה',false,5,9,true,false,'regular'),
+            ('מיה ישראלי','0000000004','female','עיר לדוגמה',false,4,3,true,false,'new'),
+            ('יעל ברק','0000000005','female','עיר לדוגמה',false,10,6,true,false,'regular');
+          INSERT INTO bookings (user_id,date,time_slot,status) VALUES
+            (2,CURRENT_DATE+1,'09:00','active'),(3,CURRENT_DATE+1,'09:00','active'),
+            (4,CURRENT_DATE+1,'09:30','active'),(5,CURRENT_DATE+1,'10:00','active'),
+            (2,CURRENT_DATE+3,'09:30','active'),(3,CURRENT_DATE+2,'10:00','active'),
+            (2,CURRENT_DATE-1,'09:00','completed'),(3,CURRENT_DATE-2,'09:30','completed'),
+            (5,CURRENT_DATE-3,'10:00','completed');
+          INSERT INTO payments (user_id,amount,payment_method,status,package_name,sessions_bought) VALUES
+            (2,400,'card','completed','10 sessions',10),
+            (3,250,'cash','completed','5 sessions',5),
+            (5,400,'card','completed','10 sessions',10);
+          SQL
+      - name: Start real application and capture four screens
+        run: |
+          npm run dev > /tmp/fitnessbooker-app.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:5000/ >/dev/null; then break; fi
+            sleep 2
+          done
+          mkdir -p screenshots
+          cat > capture.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser = await chromium.launch({headless:true});
+          const base = 'http://127.0.0.1:5000';
+          const ctx = await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,locale:'he-IL'});
+          const page = await ctx.newPage();
+          const save = async (file) => {
+            await page.waitForTimeout(2200);
+            await page.screenshot({path:'screenshots/'+file,animations:'disabled'});
+          };
+          const login = async (phone) => {
+            const r = await ctx.request.post(base+'/api/login',{data:{phone}});
+            assert.ok(r.ok(), 'Login status '+r.status());
+            const {devCode} = await r.json();
+            assert.ok(devCode, 'Missing development OTP');
+            const v = await ctx.request.post(base+'/api/verify',{data:{phone,code:devCode}});
+            assert.ok(v.ok(), 'Verify status '+v.status());
+            const u = await ctx.request.get(base+'/api/user');
+            assert.ok(u.ok(), 'Session did not authenticate');
+            await page.goto(base,{waitUntil:'networkidle'});
+          };
+          try {
+            await page.goto(base,{waitUntil:'networkidle'});
+            await page.locator('input').first().waitFor({state:'visible'});
+            await save('01-login.png');
+            await login('0000000002');
+            await page.getByRole('heading').first().waitFor({state:'visible'});
+            await save('02-customer-booking.png');
+            await ctx.clearCookies();
+            await login('0000000001');
+            await page.getByRole('tab').first().waitFor({state:'visible'});
+            await save('03-admin-dashboard.png');
+            await page.getByRole('tab',{name:'לוח זמנים',exact:true}).click();
+            await save('04-admin-scheduling.png');
+          } finally { await browser.close(); }
+          EOF
+          node capture.mjs
+      - name: Show application logs if unsuccessful
+        if: failure()
+        run: tail -100 /tmp/fitnessbooker-app.log || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitnessBooker-demo-screenshots
+          path: screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
