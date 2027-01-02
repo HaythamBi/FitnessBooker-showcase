@@ -1,6 +1,10 @@
 # FitnessBooker
 
-An AI-assisted, full-stack fitness studio scheduling prototype built with Replit. I created it to explore how a small studio could replace manual appointment coordination with a self-service booking system and a dedicated staff dashboard.
+FitnessBooker is an AI-assisted, full-stack fitness studio scheduling prototype built with Replit. I created it to help appointment-based studios replace manual scheduling with a self-service booking system and a dedicated staff dashboard.
+
+Its smart scheduling algorithm dynamically manages available time slots, encouraging customers to book consecutive or nearby sessions. This is especially useful for studios that operate around scheduled appointments rather than staying open all day. By grouping bookings together and expanding availability as demand increases, the system helps minimize idle time and make better use of staff and studio resources.
+
+FitnessBooker also supports automated WhatsApp notifications through Twilio, including session reminders, booking updates, and cancellations, when messaging is configured and customers have opted in.
 
 ## Features
 - Customer booking calendar, session balances and cancellation flows
