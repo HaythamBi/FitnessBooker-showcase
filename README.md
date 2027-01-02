@@ -14,6 +14,18 @@ FitnessBooker also supports automated WhatsApp notifications through Twilio, inc
 - Session packages, payment records and reminder workflows
 - Hebrew-first interface with right-to-left layout
 
+## Screenshots
+
+Screenshots of the running application in its Hebrew-first, right-to-left interface, using fictional demo customers, bookings and payment records.
+
+| Customer login | Customer booking & session overview |
+| --- | --- |
+| ![Phone-based login](docs/screenshots/01-login.png) | ![Customer booking calendar and upcoming sessions](docs/screenshots/02-customer-booking.png) |
+
+| Staff analytics dashboard | Staff scheduling interface |
+| --- | --- |
+| ![Staff dashboard with booking and revenue analytics](docs/screenshots/03-admin-dashboard.png) | ![Staff scheduling and manual booking](docs/screenshots/04-admin-scheduling.png) |
+
 ## Architecture
 
 | Layer | Technologies |
